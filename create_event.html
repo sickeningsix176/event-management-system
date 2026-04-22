@@ -1,0 +1,276 @@
+{% extends "template.html" %}
+
+{% block content %}
+<style>
+   :root {
+    --primary-color: #4f46e5; /* Modern Indigo */
+    --text-color: #374151;
+    --border-color: #d1d5db;
+    --bg-hover: #f3f4f6;
+    --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.multiselect-container {
+    position: relative;
+    width: 100%; /* Flexible width for your grid */
+    max-width: 300px;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--text-color);
+}
+
+/* Hide toggle checkbox */
+.dropdown-hidden-state {
+    display: none;
+}
+
+/* The "Button" / Trigger */
+.dropdown-button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 8px; /* Softer corners */
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.dropdown-button:hover {
+    border-color: var(--primary-color);
+    background-color: #fff;
+}
+
+/* Change button border when menu is open */
+.dropdown-hidden-state:checked ~ .dropdown-button {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.arrow {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 0.7rem;
+    opacity: 0.6;
+}
+
+.arrow::after {
+    content: '▼';
+}
+
+/* The Menu */
+.dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px); /* Gap between button and menu */
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 6px; /* Padding inside the menu */
+    list-style: none;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    display: none;
+    z-index: 100;
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-menu li {
+    margin: 2px 0;
+}
+
+.dropdown-menu label {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.2s;
+    font-size: 0.9rem;
+}
+
+.dropdown-menu label:hover {
+    background-color: var(--bg-hover);
+}
+
+/* Custom Checkbox Styling inside the menu */
+.dropdown-menu input[type="checkbox"] {
+    appearance: none; /* Hide default box */
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    margin-right: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fff;
+}
+
+.dropdown-menu input[type="checkbox"]:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* The "Checkmark" */
+.dropdown-menu input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 1px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Visual divider for "All Years" */
+.dropdown-menu hr {
+    border: 0;
+    border-top: 1px solid #eee;
+    margin: 6px 0;
+}
+
+/* Logic */
+.dropdown-hidden-state:checked ~ .dropdown-menu {
+    display: block;
+}
+
+.dropdown-hidden-state:checked ~ .dropdown-button .arrow {
+    transform: rotate(180deg);
+}
+</style>
+<div class="page create-event-container">
+    <div class="event-card">
+        <h1>Create Event</h1>
+
+        <form method="POST" action="/create">
+
+            <div class="form-section">
+                <h3>Event Information</h3>
+                <div class="form-grid">
+
+                    <div class="title-row">
+                        <div class="form-item title-item">
+                            <label>Title</label>
+                            <input type="text" name="title" required placeholder="Event Name">
+                        </div>
+                        <div class="priority-wrapper">
+                            <input type="checkbox" name="priority_event" id="priority" value="1">
+                            <label for="priority" class="star-label" title="Mark as Priority">★</label>
+                        </div>
+                    </div>
+
+                    <div class="form-item">
+                        <label>Event Type</label>
+                        <select name="event_type" required>
+                            <option value="" disabled selected>Select Type</option>
+                            <option value="Sport">Sport</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Social">Social</option>
+                            <option value="Religious">Religious</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-item">
+                        <label>Organizer Name</label>
+                        <input type="text" name="organizer_user_id">
+                    </div>
+
+                    <div class="form-item">
+                        <label>Venue Name</label>
+                        <input type="text" name="venue_id">
+                    </div>
+
+                    <div class="form-item">
+                        <label>Year Group</label>
+                        <div class="multiselect-container">
+                            <input type="checkbox" id="menu-toggle" class="dropdown-hidden-state">
+                            <label for="menu-toggle" class="dropdown-button">
+                                Select Year Groups
+                                <span class="arrow"></span>
+                            </label>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <label><input type="checkbox" name="year_groups" value="7"> Year 7</label>
+                                </li>
+                                <li>
+                                    <label><input type="checkbox" name="year_groups" value="8"> Year 8</label>
+                                </li>
+                                <li>
+                                    <label><input type="checkbox" name="year_groups" value="9"> Year 9</label>
+                                </li>
+                                <li>
+                                    <label><input type="checkbox" name="year_groups" value="10"> Year 10</label>
+                                </li>
+                                <li>
+                                    <label><input type="checkbox" name="year_groups" value="11"> Year 11</label>
+                                </li>
+                                <li>
+                                    <label><input type="checkbox" name="year_groups" value="12"> Year 12</label>
+                                </li>
+                                <li>
+                                    <label><input type="checkbox" name="year_groups" value="7, 8, 9, 10, 11, 12"> All
+                                        years</label>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+
+                    <div class="form-item">
+                        <label>Max Participants</label>
+                        <input type="number" name="max_participants">
+                    </div>
+
+                </div>
+
+                <div class="form-section">
+                    <h3>Scheduling & Logistics</h3>
+                    <div class="form-grid">
+                        <div class="form-item">
+                            <label>Start Date & Time</label>
+                            <input type="datetime-local" name="start_datetime" required>
+                        </div>
+
+                        <div class="form-item">
+                            <label>End Date & Time</label>
+                            <input type="datetime-local" name="end_datetime" required>
+                        </div>
+
+                        <div class="form-item">
+                            <label>Status</label>
+                            <select name="status" required>
+                                <option value="upcoming">Upcoming</option>
+                                <option value="ongoing">Ongoing</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+
+                        <div class="form-item full-width">
+                            <label>Description</label>
+                            <textarea name="description" placeholder="Enter further event details here..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit">Create Event</button>
+                </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,117 @@
+.content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    margin-left: 80px;
+}
+
+.content>div {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e1e8ed;
+    transition: transform 0.2s;
+}
+
+.content>div:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.05);
+}
+
+.card_title {
+    color: #003a70;
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #f4f7f6;
+    padding-bottom: 10px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+    margin-left: 80px;
+}
+
+
+
+.stats-grid>div {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e1e8ed;
+    transition: transform 0.2s;
+}
+
+.stats-grid>div:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.05);
+}
+
+.avg_attendance {
+    font-weight: bold;
+    color: lightcoral;
+    text-align: center;
+}
+
+.total_events {
+    font-weight: bold;
+    color: lightcoral;
+    text-align: center;
+}
+
+.priority_events {
+    border-left: 5px solid #e63946 !important;
+}
+
+
+.quick_actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.quick-btn {
+    background-color: #003a70;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: opacity 0.2s;
+}
+
+.stat_val {
+    font-weight: bold;
+    color: lightcoral;
+    text-align: center;
+    font-size: 2.5cqw;
+    flex: 1 1 0;
+}
+
+.whole_school_event_consent {
+    font-weight: bold;
+    color: lightcoral;
+    text-align: center;
+    /* make the colour dynamic to match the percentage of the number above 90% bright green */
+}
+
+.whole_school_event_consent {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.whole_school_event_consent h2 {
+    flex: 1 1 100%;
+}
+
+.whole_school_event_consent .stat_val {
+    min-width: 110px;
+}

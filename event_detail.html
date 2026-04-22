@@ -1,0 +1,82 @@
+{% extends "template.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='event_detail.css') }}">
+<div class="page detail-page">
+    <a href="/events" class="back-link">← Back to All Events</a>
+
+    <div class="event-detail-header">
+        <div class="header-main">
+            {% if event.priority_event %}
+            <span class="priority-badge">⭐ Priority Event</span>
+            {% endif %}
+            <h1>{{ event.title }}</h1>
+            <span class="badge status-{{ event.status | lower }}">{{ event.status }}</span>
+        </div>
+
+        <div class="header-actions">
+            <button class="btn-edit" onclick="location.href='/edit/{{ event.id }}'">Edit Event</button>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-main">
+            <section class="info-section">
+                <h3>Description</h3>
+                <p class="description-text">{{ event.description or "No description provided." }}</p>
+            </section>
+
+            <section class="info-section">
+                <h3>Attendance Limits</h3>
+                <div class="meta-box-grid">
+                    <div class="meta-box">
+                        <span class="meta-label">Max Participants</span>
+                        <span class="meta-value">{{ event.max_participants if event.max_participants is not none else 'No Limit' }}</span>
+                    </div>
+                    <div class="meta-box">
+                        <span class="meta-label">Year Groups</span>
+                        <span class="meta-value">Year {{ event.year_groups }}</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="detail-sidebar">
+            <div class="sidebar-card">
+                <div class="sidebar-item">
+                    <span class="icon">📅</span>
+                    <div>
+                        <strong>Date & Time</strong>
+                        <p>{{ event.start.strftime('%d %B %Y') }}</p>
+                        <p class="sub-text">{{ event.start.strftime('%H:%M') }} - {{ event.end.strftime('%H:%M') }}</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-item">
+                    <span class="icon">📍</span>
+                    <div>
+                        <strong>Venue</strong>
+                        <p>{{ event.venue_id or 'TBA' }}</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-item">
+                    <span class="icon">🏷️</span>
+                    <div>
+                        <strong>Event Type</strong>
+                        <p>{{ event.event_type }}</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-item">
+                    <span class="icon">👤</span>
+                    <div>
+                        <strong>Organizer</strong>
+                        <p>{{ event.organizer_user_id or 'Unknown' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

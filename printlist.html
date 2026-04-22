@@ -1,0 +1,60 @@
+{% extends "template.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='printlist.css') }}">
+<div class="print-header filter-box">
+    <h1>Print Event List</h1>
+</div>
+
+<div class="filter-box">
+    <label>From:</label>
+    <input type="date" id="from-date">
+
+    <label>To:</label>
+    <input type="date" id="to-date">
+
+    <label>Year Group:</label>
+    <select id="year-group">
+        <option value="">All</option>
+        <option value="7">Year 7</option>
+        <option value="8">Year 8</option>
+        <option value="9">Year 9</option>
+        <option value="10">Year 10</option>
+        <option value="11">Year 11</option>
+        <option value="12">Year 12</option>
+    </select>
+
+    <button onclick="applyFilters()">Apply Filters</button>
+    <button onclick="printEvents()">Print List</button>
+</div>
+
+<!-- 🔥 PRINT AREA -->
+<div id="print-area">
+    <h2>Marist Events</h2>
+    <p id="subtitle"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Date</th>
+                <th>Venue</th>
+            </tr>
+        </thead>
+        <tbody id="event-body">
+            {% for event in events %}
+            <tr data-date="{{ event.start.strftime('%Y-%m-%d') }}" data-year="{{ event.year_groups }}">
+                <td>{{ event.title }}</td>
+                <td>{{ event.start.strftime('%d %b %Y') }}</td>
+                <td>{{ event.venue }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+
+</script>
+
+{% endblock %}

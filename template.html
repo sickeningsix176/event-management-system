@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+
+</html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marist Events</title>
+   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+
+<body>
+    <header class="header">
+        <h1>Marist college kogarah events</h1>
+        <a href="/create">
+            <button class="create-event-btn" id="create-event">Create Event</button>
+        </a>
+    </header>
+    <aside class="sidebar">
+        <div class="sidebar-content">
+            <a href="/">
+                <div class="nav-item">
+                    <i class="icon">🏠</i>
+                    <span class="label">Dashboard</span>
+                </div>
+            </a>
+            <a href="/events">
+                <div class="nav-item">
+                    <i class="icon">🎉</i>
+                    <span class="label">Events</span>
+                </div>
+            </a>
+            <a href="/calendar">
+                <div class="nav-item">
+                    <i class="icon">📅</i>
+                    <span class="label">Calendar</span>
+                </div>
+            </a>
+            <a href="/attendance">
+                <div class="nav-item">
+                    <i class="icon">👥</i>
+                    <span class="label">attendees</span>
+                </div>
+            </a>
+            <a href="/report">
+                <div class="nav-item">
+                    <i class="icon">📊</i>
+                    <span class="label">reports</span>
+                </div>
+            </a>
+            <a href="/settings">
+                <div class="nav-item">
+                    <i class="icon">⚙️</i>
+                    <span class="label">Settings</span>
+                </div>
+            </a>
+        </div>
+        <div class="sidebar-footer">
+          <a href="/settings">
+            <div class="profile" id="login-profile">
+                <i class="icon">📊</i>
+                <div class="label">{{ session.first_name }} {{ session.last_name }}</div>
+            </div>
+          </a>
+    </aside>
+
+    <main class="page">
+        {% block content %}
+        {% endblock %}
+        </main>
+       </body>
+    </html> 

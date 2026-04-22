@@ -1,0 +1,45 @@
+/* Update the container to be wider for Registration */
+.register-container {
+    width: 100%;
+    max-width: 600px; /* Increased from 400px */
+    padding: 20px;
+}
+
+/* Flexbox Row for First/Last Name and Passwords */
+.input-row {
+    display: flex;
+    gap: 15px; /* Space between the two boxes */
+}
+
+.input-row .input-group {
+    flex: 1; /* Makes both boxes take up equal width */
+}
+
+/* Style for the dropdown to match the input boxes */
+.styled-select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+    background-color: white;
+}
+
+/* Small link styling for the footer */
+.login-footer a {
+    color: #003366;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.login-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive fix: If screen is small (phone), stack the names again */
+@media (max-width: 480px) {
+    .input-row {
+        flex-direction: column;
+        gap: 0;
+    }
+}

@@ -1,0 +1,107 @@
+{% extends "template.html" %}
+
+{% block content %}
+<div class="page create-event-container">
+    <div class="event-card">
+        <h1>Update Event Information</h1>
+
+        <form method="POST" action="/update/{{ event.id }}">
+
+            <div class="form-section">
+                <h3>Event Information</h3>
+                <div class="form-grid">
+
+                    <div class="title-row">
+                        <div class="form-item title-item">
+                            <label>Title</label>
+                            <input type="text" name="title" value="{{ event.title }}" required>
+                        </div>
+                        <div class="priority-wrapper">
+                            <input type="checkbox" name="priority_event" id="priority" value="1" {% if
+                                event.priority_event %}checked{% endif %}>
+                            <label for="priority" class="star-label" title="Mark as Priority">★</label>
+                        </div>
+                    </div>
+
+                    <div class="form-item">
+                        <label>Event Type</label>
+                        <select name="event_type" required>
+                            <option value="Sport" {% if event.event_type=="Sport" %}selected{% endif %}>Sport</option>
+                            <option value="Academic" {% if event.event_type=="Academic" %}selected{% endif %}>Academic
+                            </option>
+                            <option value="Social" {% if event.event_type=="Social" %}selected{% endif %}>Social
+                            </option>
+                            <option value="Religious" {% if event.event_type=="Religious" %}selected{% endif %}>
+                                Religious</option>
+                            <option value="Other" {% if event.event_type=="Other" %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-item">
+                        <label>Organizer Name</label>
+                        <input type="text" name="organizer_user_id" value="{{ event.organizer_user_id }}" required>
+                    </div>
+
+                    <div class="form-item">
+                        <label>Venue Name</label>
+                        <input type="text" name="venue_id" value="{{ event.venue_id }}" required>
+                    </div>
+
+                    <div class="form-item">
+                        <label>Year Group</label>
+
+                        <select name="year_groups" required>
+                            {% for y in range(7,13) %}
+                            <option value="{{ y }}" {% if event.year_groups==y %}selected{% endif %}>
+                                Year {{ y }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-item">
+                        <label>Max Participants</label>
+                        <input type="number" name="max_participants" value="{{ event.max_participants }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Scheduling & Logistics</h3>
+                <div class="form-grid">
+                    <div class="form-item">
+                        <label>Start Date & Time</label>
+                        <input type="datetime-local" name="start_datetime" value="{{ event.start.strftime('%Y-%m-%dT%H:%M') if event.start }}" required>
+                    </div>
+
+                    <div class="form-item">
+                        <label>End Date & Time</label>
+                        <input type="datetime-local" name="end_datetime" value="{{ event.end.strftime('%Y-%m-%dT%H:%M') if event.end }}" required>
+                    </div>
+
+                    <div class="form-item">
+                        <label>Status</label>
+                        <select name="status" required>
+                            <option value="upcoming" {% if event.status=="upcoming" %}selected{% endif %}>Upcoming</option>
+                            <option value="ongoing" {% if event.status=="ongoing" %}selected{% endif %}>Ongoing</option>
+                            <option value="completed" {% if event.status=="completed" %}selected{% endif %}>Completed</option>
+                            <option value="cancelled" {% if event.status=="cancelled" %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="form-item full-width">
+                        <label>Description</label>
+                        <textarea name="description" placeholder="Enter further event details here...">{{ event.description }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">Update Event</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,138 @@
+
+body {
+    background-color: #f4f7f6;
+}
+
+.print-header {
+    color: #003a70;
+    text-align: center;
+    margin: 0 auto;
+}
+
+
+.filter-box {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.filter-box label {
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.filter-box input, .filter-box select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.filter-box button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+
+.filter-box button:first-of-type {
+    background-color: #003a70;
+    color: white;
+}
+
+
+.filter-box button:last-of-type {
+    background-color: #28a745;
+    color: white;
+}
+
+.filter-box button:hover {
+    opacity: 0.8;
+}
+
+
+#print-area {
+    background: white;
+    padding: 40px;
+    border-radius: 8px;
+    min-height: 500px;
+}
+
+#print-area h2 {
+    color: #003a70;
+    text-align: center;
+    text-transform: uppercase;
+    border-bottom: 2px solid #003a70;
+    padding-bottom: 10px;
+    margin-bottom: 5px;
+}
+
+#subtitle {
+    text-align: center;
+    font-style: italic;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse; /* Merges borders into single lines */
+    margin-top: 20px;
+}
+
+th {
+    background-color: #f2f2f2;
+    color: #333;
+    text-align: left;
+    padding: 12px;
+    border-bottom: 2px solid #003a70;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    font-size: 0.95rem;
+}
+
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+
+@media print {
+    /* Hide the sidebar, header, and filter box */
+    .filter-box, .header, .sidebar, .back-link {
+        display: none !important;
+    }
+
+    /* Reset the page margins for paper */
+    body, .page {
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: white !important;
+    }
+
+    #print-area {
+        box-shadow: none !important;
+        padding: 0 !important;
+        width: 100%;
+    }
+
+    table {
+        border: 1px solid #000; /* Ensure borders show up on black/white printers */
+    }
+
+    th {
+        background-color: #eee !important;
+        -webkit-print-color-adjust: exact;
+    }
+}

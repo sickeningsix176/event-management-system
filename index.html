@@ -1,0 +1,53 @@
+{% extends "template.html" %}
+
+{% block content %}
+
+    <div class="stats-grid">
+        <div class="total_events">
+            <h2 class="card_title">Total events</h2>
+            <div class="stat_val" id="total_events">{{ total_events }}</div>
+        </div>
+        <div class="avg_attendance">
+            <h2 class="card_title">Average attendance</h2>
+            <div class="stat_val" id="avg_attendance">0</div>
+        </div>
+        <div class="whole_school_event_consent">
+            <h2 class="card_title">Whole school event consent</h2>
+            <div class="stat_val" id="not_consented">0</div>
+            <div class="stat_val" id="not_consented_prc">0%</div>
+        </div>
+    </div>
+    <div class="content">
+
+        <div class="priority_events">
+            <h2 class="card_title">Priority events</h2>
+            <ul>
+                {% for event in priority_events %}
+               <a class="event_link" href="/events/{{ event.id }}"><li>{{ event.title }}</li></a>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="upcoming_events">
+            <h2 class="card_title">Upcoming events</h2>
+            <ul>
+                {% for event in upcoming_events %}
+                <li><a class="event_link" href="/events/{{ event.id }}">{{ event.title }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+
+
+        <div class="quick_actions">
+            <h2 class="card_title">Quick Actions</h2>
+            <button class="quick-btn" onclick="location.href='/printlist'">Print event list</button>
+            <!-- make this print the upcoming events -->
+            <button class="quick-btn" onclick="location.href='contact.html'">Notify all</button>
+            <!-- make this send a notification to all teachers of upcoming events -->
+        </div>
+    </div>
+    </div>
+</body>
+
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "template.html" %}
+
+{% block content %}
+<div class="page">
+    <div class="filter-bar">
+        <form method="GET" action="/events">
+            <div class="search-container">
+                <input id="search-input" type="text" name="search" placeholder="Search event titles..."
+                    value="{{ request.args.get('search', '') }}">
+            </div>
+            <div class="filter-container">
+                <select name="status">
+                    <option value="">All Statuses</option>
+                    <option value="upcoming">Upcoming</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+
+                <select name="year">
+                    <option value="">All Years</option>
+                    <option value="7">Year 7</option>
+                    <option value="8">Year 8</option>
+                    <option value="9">Year 9</option>
+                    <option value="10">Year 10</option>
+                    <option value="11">Year 11</option>
+                    <option value="12">Year 12</option>
+                </select>
+
+                <button type="submit">Filter</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="event-grid">
+        {% for event in events %}
+            <div class="event_card">
+                <div class="card-status status-{{ event.status | lower }}">
+                    {{ event.status }}
+                </div>
+
+                <div class="card-body">
+                    <h2 class="event_title">{{ event.title }}</h2>
+
+                    <div class="event-details">
+                        <div class="detail-item">
+                            <span class="detail-icon">📅</span>
+                            <span>{{ event.start }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">⏰</span>
+                            <span>{{ event.start }} - {{ event.end }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">📍</span>
+                            <span>{{ event.venue }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">🎓</span>
+                            <span>Year {{ event.year }} Group</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <span class="organizer-tag">👤 {{ event.organizer }}</span>
+                    <a href="/events/{{ event.id }}" target="_blank" class="event_link">View Details →</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if not events %}
+    <div class="empty-state" id="events-empty">
+        <p>No events match your filters.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

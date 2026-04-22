@@ -1,0 +1,197 @@
+.create-event-btn {
+    background-color: #e63946;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: opacity 0.2s;
+}
+
+.create-event-container {
+    display: flex;
+    justify-content: center;
+    background-color: #f5f5f5;
+    min-height: 100vh;
+    padding-top: 20px;
+}
+
+.event-card {
+    background-color: white;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 800px;
+    padding: 28px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+/* ── Modern Event Card ── */
+.event_card {
+    background: #ffffff;
+    border: 1px solid #e1e8ed;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    padding: 0; /* Let children handle padding */
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.event_card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 58, 112, 0.1);
+    border-color: #003a70;
+}
+.event-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+/* ── Status Badges ── */
+.card-status {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-upcoming { background: #e3f2fd; color: #1976d2; }
+.status-completed { background: #e8f5e9; color: #2e7d32; }
+.status-cancelled { background: #ffebee; color: #c62828; }
+
+/* ── Card Interior ── */
+.card-body {
+    padding: 24px;
+    flex-grow: 1;
+}
+
+.event_title {
+    font-size: 1.3rem;
+    color: #003a70;
+    margin: 0 0 15px 0;
+    padding-right: 80px; /* Leave room for status badge */
+}
+
+.event-details {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.detail-icon {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+}
+
+/* ── Card Footer ── */
+.card-footer {
+    padding: 15px 24px;
+    background: #f8fafc;
+    border-top: 1px solid #e1e8ed;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.organizer-tag {
+    font-size: 0.85rem;
+    color: #666;
+    font-weight: 500;
+}
+
+.event_link {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #003a70;
+    text-decoration: none;
+}
+
+/* ── Form Detail Sections ── */
+.form-section { margin-bottom: 24px;
+margin-top: 20px; }
+.form-section h3 { font-size: 15px; margin-bottom: 12px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+
+.form-grid { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 16px; 
+    align-items: end;
+}
+
+/* ── Specific row for Title + Star ── */
+.title-row { display: flex; align-items: flex-end; gap: 12px; }
+.title-item { flex-grow: 1; }
+
+/* ── Inputs & Labels ── */
+.form-item label { 
+    display: block;
+    font-size: 12px; 
+    font-weight: 600; 
+    margin-bottom: 4px; 
+    color: #666; 
+}
+
+.form-item input, 
+.form-item select, 
+.form-item textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    transition: border-color 0.2s;
+}
+
+.form-item input:focus { outline: none; border-color: #002d5a; }
+
+.priority-wrapper input[type="checkbox"] { display: none; }
+.star-label {
+    font-size: 1.8rem;
+    color: #ddd;
+    cursor: pointer;
+    line-height: 1;
+    user-select: none;
+    transition: 0.2s;
+}
+.priority-wrapper input:checked + .star-label { color: #ffcc00; text-shadow: 0 0 5px rgba(255, 204, 0, 0.3); }
+
+/* ── Description (Full Width) ── */
+.full-width { grid-column: span 2; }
+textarea { min-height: 100px; resize: vertical; }
+
+/* ── Submit ── */
+.form-actions { display: flex; justify-content: center; margin-top: 20px; }
+button[type="submit"] {
+    padding: 12px 60px;
+    background: #002d5a;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button[type="submit"]:hover { background: #001f3a; }
+
+
+
