@@ -1,0 +1,1339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventFlow — Event Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f2eb;
+    --surface: #fffef9;
+    --surface2: #f0ece1;
+    --ink: #1a1814;
+    --ink2: #4a4740;
+    --ink3: #8a877f;
+    --accent: #c85a2a;
+    --accent2: #e8936a;
+    --accent-bg: #fdf0e8;
+    --green: #2a7a4a;
+    --green-bg: #e8f5ed;
+    --blue: #1a5fa0;
+    --blue-bg: #e8f0fa;
+    --amber: #a06010;
+    --amber-bg: #fdf5e0;
+    --red: #a02020;
+    --red-bg: #faeaea;
+    --border: rgba(30,25,15,0.12);
+    --border2: rgba(30,25,15,0.22);
+    --shadow: 0 2px 8px rgba(30,25,15,0.10);
+    --shadow2: 0 6px 24px rgba(30,25,15,0.13);
+    --radius: 10px;
+    --radius2: 16px;
+    --font-serif: 'DM Serif Display', Georgia, serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+    --sidebar-w: 240px;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: var(--ink);
+    color: #f0ede5;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .sidebar-brand {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .sidebar-brand h1 {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+  .sidebar-brand span {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .sidebar-nav { padding: 16px 0; flex: 1; }
+  .nav-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.35);
+    padding: 12px 24px 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.65);
+    font-size: 14px;
+    font-weight: 400;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .nav-item.active {
+    color: #fff;
+    background: rgba(200,90,42,0.2);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 20px 24px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+  }
+  .sidebar-footer strong { display: block; color: rgba(255,255,255,0.7); font-weight: 500; }
+
+  /* ── Main ── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-title { font-family: var(--font-serif); font-size: 20px; color: var(--ink); }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--ink2);
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: #b04820; border-color: #b04820; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-ghost { border-color: transparent; background: transparent; }
+  .btn-ghost:hover { background: var(--surface2); border-color: var(--border); }
+  .btn-danger { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+  .btn-danger:hover { background: #f5c8c8; }
+
+  /* ── Page sections ── */
+  .page { display: none; padding: 32px; }
+  .page.active { display: block; }
+
+  /* ── Stats row ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .stat-card.c1::before { background: var(--accent); }
+  .stat-card.c2::before { background: var(--green); }
+  .stat-card.c3::before { background: var(--blue); }
+  .stat-card.c4::before { background: var(--amber); }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--ink3); margin-bottom: 6px; }
+  .stat-val { font-family: var(--font-serif); font-size: 32px; color: var(--ink); line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--ink3); margin-top: 4px; }
+
+  /* ── Section headers ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title { font-family: var(--font-serif); font-size: 18px; }
+
+  /* ── Event cards ── */
+  .events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+  .event-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+  .event-card:hover { box-shadow: var(--shadow2); transform: translateY(-2px); }
+  .event-card-banner {
+    height: 6px;
+  }
+  .event-card-body { padding: 18px 20px; }
+  .event-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-upcoming { background: var(--blue-bg); color: var(--blue); }
+  .badge-ongoing { background: var(--green-bg); color: var(--green); }
+  .badge-completed { background: var(--surface2); color: var(--ink3); }
+  .badge-cancelled { background: var(--red-bg); color: var(--red); }
+  .badge-conference { background: var(--blue-bg); color: var(--blue); }
+  .badge-workshop { background: var(--amber-bg); color: var(--amber); }
+  .badge-networking { background: #f0e8fa; color: #6a3aaa; }
+  .badge-social { background: var(--accent-bg); color: var(--accent); }
+  .badge-webinar { background: var(--green-bg); color: var(--green); }
+
+  .event-card-title {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    margin-bottom: 6px;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .event-meta { font-size: 12px; color: var(--ink3); display: flex; flex-direction: column; gap: 3px; }
+  .event-meta-row { display: flex; align-items: center; gap: 5px; }
+  .event-card-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .attendees-bubble {
+    font-size: 12px;
+    color: var(--ink2);
+    font-weight: 500;
+  }
+  .capacity-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+    width: 100%;
+  }
+  .capacity-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.4s;
+  }
+
+  /* ── Filter bar ── */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-bar input, .filter-bar select {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    padding: 8px 14px;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    outline: none;
+  }
+  .filter-bar input:focus, .filter-bar select:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(200,90,42,0.12);
+  }
+  .filter-bar input { flex: 1; min-width: 180px; }
+
+  /* ── Table ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--surface2);
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--ink2);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg); }
+  tbody td { padding: 12px 16px; color: var(--ink2); vertical-align: middle; }
+  tbody td:first-child { color: var(--ink); font-weight: 500; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20,18,12,0.55);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius2);
+    width: 560px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(20,18,12,0.28);
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.96) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-header {
+    padding: 24px 28px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .modal-header h2 { font-family: var(--font-serif); font-size: 20px; }
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--ink3);
+    line-height: 1;
+    padding: 2px 6px;
+  }
+  .modal-close:hover { color: var(--ink); }
+  .modal-body { padding: 20px 28px; }
+  .modal-footer {
+    padding: 16px 28px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* ── Form ── */
+  .form-row { margin-bottom: 16px; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--ink2);
+    margin-bottom: 6px;
+  }
+  input[type=text], input[type=date], input[type=time], input[type=number], input[type=email], select, textarea {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(200,90,42,0.12);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ── Event detail ── */
+  .detail-banner {
+    height: 8px;
+    border-radius: 4px 4px 0 0;
+    margin: -20px -28px 20px;
+  }
+  .detail-section { margin-bottom: 20px; }
+  .detail-section h3 { font-family: var(--font-serif); font-size: 15px; margin-bottom: 10px; color: var(--ink); }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .detail-item label { margin-bottom: 2px; }
+  .detail-item p { font-size: 14px; color: var(--ink); }
+
+  /* ── Attendees list ── */
+  .attendee-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .attendee-row:last-child { border-bottom: none; }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .attendee-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .attendee-email { font-size: 12px; color: var(--ink3); }
+  .attendee-ticket {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  /* ── Calendar view ── */
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .cal-month { font-family: var(--font-serif); font-size: 22px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+  .cal-day-label {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink3);
+    padding: 8px 0;
+  }
+  .cal-day {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-height: 80px;
+    padding: 6px;
+    cursor: default;
+  }
+  .cal-day.other-month { background: transparent; border-color: transparent; }
+  .cal-day.today { border-color: var(--accent); background: var(--accent-bg); }
+  .cal-day-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink2);
+    margin-bottom: 4px;
+  }
+  .cal-day.today .cal-day-num { color: var(--accent); }
+  .cal-event-dot {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  /* ── Toast ── */
+  #toast-container {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .toast {
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    animation: toastIn 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .toast.success { background: #1e5c38; }
+  .toast.error { background: var(--red); }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink3);
+  }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; margin-bottom: 16px; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    :root { --sidebar-w: 0px; }
+    #sidebar { display: none; }
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .events-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav id="sidebar">
+  <div class="sidebar-brand">
+    <h1>EventFlow</h1>
+    <span>Management System</span>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" data-page="dashboard"><span class="nav-icon">◈</span> Dashboard</div>
+    <div class="nav-item" data-page="events"><span class="nav-icon">◉</span> Events</div>
+    <div class="nav-item" data-page="calendar"><span class="nav-icon">◻</span> Calendar</div>
+    <div class="nav-label">People</div>
+    <div class="nav-item" data-page="attendees"><span class="nav-icon">◎</span> Attendees</div>
+    <div class="nav-label">Admin</div>
+    <div class="nav-item" data-page="reports"><span class="nav-icon">◈</span> Reports</div>
+  </div>
+  <div class="sidebar-footer">
+    <strong>Admin User</strong>
+    admin@eventflow.io
+  </div>
+</nav>
+
+<!-- Main content -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" id="sort-btn" style="display:none" onclick="cycleSortEvents()">Sort ↕</button>
+      <button class="btn btn-primary" id="new-event-btn" onclick="openNewEventModal()">+ New Event</button>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card c1">
+        <div class="stat-label">Total Events</div>
+        <div class="stat-val" id="stat-total">0</div>
+        <div class="stat-sub">all time</div>
+      </div>
+      <div class="stat-card c2">
+        <div class="stat-label">Upcoming</div>
+        <div class="stat-val" id="stat-upcoming">0</div>
+        <div class="stat-sub">scheduled</div>
+      </div>
+      <div class="stat-card c3">
+        <div class="stat-label">Total Attendees</div>
+        <div class="stat-val" id="stat-attendees">0</div>
+        <div class="stat-sub">registered</div>
+      </div>
+      <div class="stat-card c4">
+        <div class="stat-label">Avg Capacity</div>
+        <div class="stat-val" id="stat-capacity">0%</div>
+        <div class="stat-sub">utilisation</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">Upcoming Events</div>
+      <button class="btn btn-sm" onclick="goPage('events')">View all →</button>
+    </div>
+    <div class="events-grid" id="dashboard-events"></div>
+  </div>
+
+  <!-- Events page -->
+  <div class="page" id="page-events">
+    <div class="filter-bar">
+      <input type="text" id="search-input" placeholder="Search events…" oninput="renderEventsPage()">
+      <select id="filter-status" onchange="renderEventsPage()">
+        <option value="">All statuses</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="ongoing">Ongoing</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <select id="filter-type" onchange="renderEventsPage()">
+        <option value="">All types</option>
+        <option value="conference">Conference</option>
+        <option value="workshop">Workshop</option>
+        <option value="networking">Networking</option>
+        <option value="webinar">Webinar</option>
+        <option value="social">Social</option>
+      </select>
+    </div>
+    <div class="events-grid" id="events-grid"></div>
+    <div class="empty-state" id="events-empty" style="display:none">
+      <div class="empty-icon">◉</div>
+      <p>No events match your filters.</p>
+      <button class="btn btn-primary" onclick="openNewEventModal()">Create first event</button>
+    </div>
+  </div>
+
+  <!-- Calendar page -->
+  <div class="page" id="page-calendar">
+    <div class="cal-header">
+      <button class="btn" onclick="calPrev()">← Prev</button>
+      <div class="cal-month" id="cal-month-label"></div>
+      <button class="btn" onclick="calNext()">Next →</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+  <!-- Attendees page -->
+  <div class="page" id="page-attendees">
+    <div class="filter-bar">
+      <input type="text" id="att-search" placeholder="Search attendees…" oninput="renderAttendeesPage()">
+      <select id="att-event-filter" onchange="renderAttendeesPage()">
+        <option value="">All events</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Event</th>
+            <th>Ticket</th>
+            <th>Registered</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="attendees-tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="att-empty" style="display:none">
+      <div class="empty-icon">◎</div>
+      <p>No attendees found.</p>
+    </div>
+  </div>
+
+  <!-- Reports page -->
+  <div class="page" id="page-reports">
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card c1">
+        <div class="stat-label">Events This Month</div>
+        <div class="stat-val" id="rep-month">0</div>
+      </div>
+      <div class="stat-card c2">
+        <div class="stat-label">Completion Rate</div>
+        <div class="stat-val" id="rep-complete">0%</div>
+      </div>
+      <div class="stat-card c3">
+        <div class="stat-label">Cancellation Rate</div>
+        <div class="stat-val" id="rep-cancel">0%</div>
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-top:16px">
+      <div class="section-title">Events by Type</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Count</th><th>Total Attendees</th><th>Avg Capacity</th></tr>
+        </thead>
+        <tbody id="rep-type-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="section-header" style="margin-top:24px">
+      <div class="section-title">Events by Status</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Status</th><th>Count</th><th>Percentage</th></tr>
+        </thead>
+        <tbody id="rep-status-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Event Modal (create/edit) -->
+<div class="modal-overlay" id="event-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">New Event</h2>
+      <button class="modal-close" onclick="closeModal('event-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>Event Name</label>
+        <input type="text" id="f-name" placeholder="e.g. Annual Tech Summit">
+      </div>
+      <div class="form-row-2 form-row">
+        <div>
+          <label>Type</label>
+          <select id="f-type">
+            <option value="conference">Conference</option>
+            <option value="workshop">Workshop</option>
+            <option value="networking">Networking</option>
+            <option value="webinar">Webinar</option>
+            <option value="social">Social</option>
+          </select>
+        </div>
+        <div>
+          <label>Status</label>
+          <select id="f-status">
+            <option value="upcoming">Upcoming</option>
+            <option value="ongoing">Ongoing</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-2 form-row">
+        <div>
+          <label>Date</label>
+          <input type="date" id="f-date">
+        </div>
+        <div>
+          <label>Time</label>
+          <input type="time" id="f-time">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Location</label>
+        <input type="text" id="f-location" placeholder="Venue or online URL">
+      </div>
+      <div class="form-row-2 form-row">
+        <div>
+          <label>Capacity</label>
+          <input type="number" id="f-capacity" min="1" placeholder="Max attendees">
+        </div>
+        <div>
+          <label>Ticket Price ($)</label>
+          <input type="number" id="f-price" min="0" step="0.01" placeholder="0 = free">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Description</label>
+        <textarea id="f-desc" placeholder="Brief event description…"></textarea>
+      </div>
+      <div class="form-row">
+        <label>Colour Theme</label>
+        <select id="f-color">
+          <option value="#c85a2a">Terracotta</option>
+          <option value="#1a5fa0">Ocean Blue</option>
+          <option value="#2a7a4a">Forest Green</option>
+          <option value="#7a3ab0">Violet</option>
+          <option value="#a06010">Amber</option>
+          <option value="#a02020">Crimson</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('event-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- Event Detail Modal -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal" style="width:620px">
+    <div class="modal-header">
+      <h2 id="det-title">Event Detail</h2>
+      <button class="modal-close" onclick="closeModal('detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="det-body"></div>
+    <div class="modal-footer" id="det-footer"></div>
+  </div>
+</div>
+
+<!-- Register Attendee Modal -->
+<div class="modal-overlay" id="reg-modal">
+  <div class="modal" style="width:440px">
+    <div class="modal-header">
+      <h2>Register Attendee</h2>
+      <button class="modal-close" onclick="closeModal('reg-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="Attendee name">
+      </div>
+      <div class="form-row">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="email@example.com">
+      </div>
+      <div class="form-row">
+        <label>Ticket Type</label>
+        <select id="reg-ticket">
+          <option value="General">General</option>
+          <option value="VIP">VIP</option>
+          <option value="Student">Student</option>
+          <option value="Speaker">Speaker</option>
+          <option value="Sponsor">Sponsor</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('reg-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAttendee()">Register</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data store ──
+let events = JSON.parse(localStorage.getItem('ef_events') || '[]');
+let attendees = JSON.parse(localStorage.getItem('ef_attendees') || '[]');
+let editingId = null;
+let regEventId = null;
+let calYear, calMonth;
+let sortDir = 'asc';
+
+const COLORS = {
+  upcoming: '#1a5fa0', ongoing: '#2a7a4a', completed: '#8a877f', cancelled: '#a02020',
+  conference: '#1a5fa0', workshop: '#a06010', networking: '#7a3ab0', webinar: '#2a7a4a', social: '#c85a2a'
+};
+const AVATARCOLORS = ['#c85a2a','#1a5fa0','#2a7a4a','#7a3ab0','#a06010','#a02020'];
+
+function save() {
+  localStorage.setItem('ef_events', JSON.stringify(events));
+  localStorage.setItem('ef_attendees', JSON.stringify(attendees));
+}
+
+// ── Sample data ──
+if (!events.length) {
+  const today = new Date();
+  const d = (offset) => {
+    const dt = new Date(today);
+    dt.setDate(dt.getDate() + offset);
+    return dt.toISOString().split('T')[0];
+  };
+  events = [
+    { id: 'e1', name: 'Annual Tech Summit 2026', type: 'conference', status: 'upcoming', date: d(14), time: '09:00', location: 'Sydney Convention Centre', capacity: 500, attendeeCount: 342, price: 299, color: '#1a5fa0', description: 'The premier technology conference bringing together innovators from across the Asia-Pacific region.' },
+    { id: 'e2', name: 'UX Design Workshop', type: 'workshop', status: 'upcoming', date: d(7), time: '10:00', location: 'Studio 3, Surry Hills', capacity: 30, attendeeCount: 28, price: 149, color: '#a06010', description: 'Hands-on workshop on modern UX design methodologies and tools.' },
+    { id: 'e3', name: 'Startup Networking Evening', type: 'networking', status: 'upcoming', date: d(3), time: '18:30', location: 'The Lounge, Darling Harbour', capacity: 120, attendeeCount: 95, price: 0, color: '#7a3ab0', description: 'Meet founders, investors, and builders in a relaxed setting.' },
+    { id: 'e4', name: 'AI in Healthcare Webinar', type: 'webinar', status: 'ongoing', date: d(0), time: '14:00', location: 'Online (Zoom)', capacity: 1000, attendeeCount: 671, price: 0, color: '#2a7a4a', description: 'Live webinar exploring the latest AI applications in healthcare.' },
+    { id: 'e5', name: 'Product Launch Party', type: 'social', status: 'upcoming', date: d(21), time: '19:00', location: 'Rooftop, QT Hotel Sydney', capacity: 200, attendeeCount: 112, price: 75, color: '#c85a2a', description: 'Celebrate the launch of our newest product with the team and community.' },
+    { id: 'e6', name: 'Data Science Bootcamp', type: 'workshop', status: 'completed', date: d(-10), time: '09:00', location: 'UNSW Campus', capacity: 50, attendeeCount: 50, price: 399, color: '#2a7a4a', description: 'Intensive 3-day bootcamp covering Python, ML, and data visualisation.' },
+  ];
+  attendees = [
+    { id: 'a1', name: 'Sarah Chen', email: 'sarah@example.com', eventId: 'e1', ticket: 'VIP', registered: d(-5) },
+    { id: 'a2', name: 'James Okafor', email: 'james@example.com', eventId: 'e1', ticket: 'General', registered: d(-3) },
+    { id: 'a3', name: 'Mia Russo', email: 'mia@example.com', eventId: 'e2', ticket: 'General', registered: d(-7) },
+    { id: 'a4', name: 'Tom Nakamura', email: 'tom@example.com', eventId: 'e3', ticket: 'General', registered: d(-2) },
+    { id: 'a5', name: 'Priya Sharma', email: 'priya@example.com', eventId: 'e4', ticket: 'General', registered: d(-1) },
+    { id: 'a6', name: 'Luca Ferrari', email: 'luca@example.com', eventId: 'e6', ticket: 'Student', registered: d(-15) },
+  ];
+  save();
+}
+
+// ── Navigation ──
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-page="${id}"]`).classList.add('active');
+  document.getElementById('topbar-title').textContent = {
+    dashboard:'Dashboard', events:'Events', calendar:'Calendar',
+    attendees:'Attendees', reports:'Reports'
+  }[id];
+  document.getElementById('sort-btn').style.display = id === 'events' ? '' : 'none';
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'events') renderEventsPage();
+  if (id === 'calendar') renderCalendar();
+  if (id === 'attendees') renderAttendeesPage();
+  if (id === 'reports') renderReports();
+}
+
+document.querySelectorAll('.nav-item').forEach(el => {
+  el.addEventListener('click', () => goPage(el.dataset.page));
+});
+
+// ── Helpers ──
+function genId() { return 'e' + Date.now(); }
+function genAId() { return 'a' + Date.now(); }
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric' });
+}
+function capPct(e) { return Math.min(100, Math.round((e.attendeeCount / e.capacity) * 100)); }
+function eventColor(e) { return e.color || COLORS[e.type] || '#c85a2a'; }
+function avatarColor(name) { let h=0; for(let c of name) h+=c.charCodeAt(0); return AVATARCOLORS[h%AVATARCOLORS.length]; }
+function initials(name) { return name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase(); }
+
+function toast(msg, type='') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ── Event card HTML ──
+function eventCardHTML(ev, onClick) {
+  const pct = capPct(ev);
+  const col = eventColor(ev);
+  const evAtt = attendees.filter(a => a.eventId === ev.id);
+  return `
+    <div class="event-card" onclick="${onClick}">
+      <div class="event-card-banner" style="background:${col}"></div>
+      <div class="event-card-body">
+        <span class="event-badge badge-${ev.status}">${ev.status}</span>
+        <span class="event-badge badge-${ev.type}" style="margin-left:4px">${ev.type}</span>
+        <div class="event-card-title">${ev.name}</div>
+        <div class="event-meta">
+          <div class="event-meta-row">📅 ${fmtDate(ev.date)} ${ev.time ? '· ' + ev.time : ''}</div>
+          <div class="event-meta-row">📍 ${ev.location||'TBD'}</div>
+          ${ev.price > 0 ? `<div class="event-meta-row">🎟 $${ev.price}</div>` : `<div class="event-meta-row">🎟 Free</div>`}
+        </div>
+      </div>
+      <div class="event-card-footer">
+        <div>
+          <div class="attendees-bubble">${ev.attendeeCount} / ${ev.capacity} attendees</div>
+          <div class="capacity-bar"><div class="capacity-fill" style="width:${pct}%;background:${col}"></div></div>
+        </div>
+        <span style="font-size:12px;color:var(--ink3)">${pct}% full</span>
+      </div>
+    </div>`;
+}
+
+// ── Dashboard ──
+function renderDashboard() {
+  const total = events.length;
+  const upcoming = events.filter(e => e.status === 'upcoming' || e.status === 'ongoing').length;
+  const totalAtt = events.reduce((s,e) => s + (e.attendeeCount||0), 0);
+  const avgCap = total ? Math.round(events.reduce((s,e) => s + capPct(e), 0) / total) : 0;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-upcoming').textContent = upcoming;
+  document.getElementById('stat-attendees').textContent = totalAtt;
+  document.getElementById('stat-capacity').textContent = avgCap + '%';
+
+  const sorted = [...events]
+    .filter(e => e.status === 'upcoming' || e.status === 'ongoing')
+    .sort((a,b) => (a.date||'') < (b.date||'') ? -1 : 1)
+    .slice(0, 3);
+
+  const grid = document.getElementById('dashboard-events');
+  if (!sorted.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">◉</div><p>No upcoming events.</p><button class="btn btn-primary" onclick="openNewEventModal()">Create first event</button></div>`;
+  } else {
+    grid.innerHTML = sorted.map(e => eventCardHTML(e, `showDetail('${e.id}')`)).join('');
+  }
+}
+
+// ── Events page ──
+let evSort = 'date';
+function cycleSortEvents() {
+  const sorts = ['date','name','capacity'];
+  evSort = sorts[(sorts.indexOf(evSort)+1)%sorts.length];
+  document.getElementById('sort-btn').textContent = 'Sort: ' + evSort + ' ↕';
+  renderEventsPage();
+}
+
+function renderEventsPage() {
+  const search = (document.getElementById('search-input').value||'').toLowerCase();
+  const status = document.getElementById('filter-status').value;
+  const type = document.getElementById('filter-type').value;
+
+  let filtered = events.filter(e => {
+    if (search && !e.name.toLowerCase().includes(search) && !(e.location||'').toLowerCase().includes(search)) return false;
+    if (status && e.status !== status) return false;
+    if (type && e.type !== type) return false;
+    return true;
+  });
+
+  filtered.sort((a,b) => {
+    if (evSort === 'name') return a.name.localeCompare(b.name);
+    if (evSort === 'capacity') return capPct(b) - capPct(a);
+    return (a.date||'') < (b.date||'') ? -1 : 1;
+  });
+
+  const grid = document.getElementById('events-grid');
+  const empty = document.getElementById('events-empty');
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.style.display = '';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = filtered.map(e => eventCardHTML(e, `showDetail('${e.id}')`)).join('');
+  }
+}
+
+// ── Calendar ──
+const today = new Date();
+calYear = today.getFullYear();
+calMonth = today.getMonth();
+
+function renderCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = months[calMonth] + ' ' + calYear;
+
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const days = new Date(calYear, calMonth+1, 0).getDate();
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+
+  const grid = document.getElementById('cal-grid');
+  const dayLabels = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = dayLabels.map(d => `<div class="cal-day-label">${d}</div>`).join('');
+
+  let cells = [];
+  for (let i = 0; i < first; i++) cells.push({day: prevDays - first + 1 + i, cur: false});
+  for (let i = 1; i <= days; i++) cells.push({day: i, cur: true});
+  while (cells.length % 7 !== 0) cells.push({day: cells.length - first - days + 1, cur: false});
+
+  cells.forEach(cell => {
+    const isToday = cell.cur && cell.day === today.getDate() && calYear === today.getFullYear() && calMonth === today.getMonth();
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(cell.day).padStart(2,'0')}`;
+    const dayEvents = cell.cur ? events.filter(e => e.date === dateStr) : [];
+    const cls = !cell.cur ? 'other-month' : (isToday ? 'today' : '');
+    html += `<div class="cal-day ${cls}">
+      <div class="cal-day-num">${cell.day}</div>
+      ${dayEvents.map(e => `<div class="cal-event-dot" style="background:${eventColor(e)}22;color:${eventColor(e)};font-weight:500" onclick="showDetail('${e.id}')" title="${e.name}">${e.name}</div>`).join('')}
+    </div>`;
+  });
+
+  grid.innerHTML = html;
+}
+
+function calPrev() { calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function calNext() { calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
+
+// ── Attendees page ──
+function renderAttendeesPage() {
+  const search = (document.getElementById('att-search').value||'').toLowerCase();
+  const eventFilter = document.getElementById('att-event-filter').value;
+
+  // populate event filter
+  const sel = document.getElementById('att-event-filter');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All events</option>' + events.map(e => `<option value="${e.id}" ${e.id===cur?'selected':''}>${e.name}</option>`).join('');
+
+  let filtered = attendees.filter(a => {
+    if (search && !a.name.toLowerCase().includes(search) && !a.email.toLowerCase().includes(search)) return false;
+    if (eventFilter && a.eventId !== eventFilter) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('attendees-tbody');
+  const empty = document.getElementById('att-empty');
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.style.display = '';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = filtered.map(a => {
+      const ev = events.find(e => e.id === a.eventId);
+      const col = avatarColor(a.name);
+      const ticketColors = {VIP:'var(--accent-bg);color:var(--accent)',General:'var(--surface2);color:var(--ink2)',Student:'var(--blue-bg);color:var(--blue)',Speaker:'var(--green-bg);color:var(--green)',Sponsor:'var(--amber-bg);color:var(--amber)'};
+      const tc = (ticketColors[a.ticket]||'var(--surface2);color:var(--ink2)').split(';color:');
+      return `<tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar" style="background:${col}22;color:${col}">${initials(a.name)}</div>
+            ${a.name}
+          </div>
+        </td>
+        <td>${a.email}</td>
+        <td>${ev ? ev.name : '<em>Deleted</em>'}</td>
+        <td><span class="attendee-ticket" style="background:${tc[0]};color:${tc[1]}">${a.ticket}</span></td>
+        <td>${fmtDate(a.registered)}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="removeAttendee('${a.id}')">Remove</button></td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+function removeAttendee(id) {
+  const a = attendees.find(x => x.id === id);
+  if (!a) return;
+  if (!confirm(`Remove ${a.name} from this event?`)) return;
+  const ev = events.find(e => e.id === a.eventId);
+  if (ev) ev.attendeeCount = Math.max(0, (ev.attendeeCount||0) - 1);
+  attendees = attendees.filter(x => x.id !== id);
+  save();
+  renderAttendeesPage();
+  toast('Attendee removed', 'error');
+}
+
+// ── Reports ──
+function renderReports() {
+  const now = new Date();
+  const thisMonth = events.filter(e => {
+    if (!e.date) return false;
+    const d = new Date(e.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
+  const total = events.length;
+  const completed = events.filter(e => e.status === 'completed').length;
+  const cancelled = events.filter(e => e.status === 'cancelled').length;
+
+  document.getElementById('rep-month').textContent = thisMonth;
+  document.getElementById('rep-complete').textContent = total ? Math.round(completed/total*100)+'%' : '0%';
+  document.getElementById('rep-cancel').textContent = total ? Math.round(cancelled/total*100)+'%' : '0%';
+
+  const types = ['conference','workshop','networking','webinar','social'];
+  document.getElementById('rep-type-tbody').innerHTML = types.map(type => {
+    const evs = events.filter(e => e.type === type);
+    if (!evs.length) return '';
+    const att = evs.reduce((s,e) => s+(e.attendeeCount||0), 0);
+    const avg = Math.round(evs.reduce((s,e) => s+capPct(e), 0) / evs.length);
+    return `<tr><td><span class="event-badge badge-${type}">${type}</span></td><td>${evs.length}</td><td>${att}</td><td>${avg}%</td></tr>`;
+  }).join('');
+
+  const statuses = ['upcoming','ongoing','completed','cancelled'];
+  document.getElementById('rep-status-tbody').innerHTML = statuses.map(st => {
+    const count = events.filter(e => e.status === st).length;
+    return `<tr><td><span class="event-badge badge-${st}">${st}</span></td><td>${count}</td><td>${total ? Math.round(count/total*100) : 0}%</td></tr>`;
+  }).join('');
+}
+
+// ── Event detail ──
+function showDetail(id) {
+  const ev = events.find(e => e.id === id);
+  if (!ev) return;
+  document.getElementById('det-title').textContent = ev.name;
+  const evAtts = attendees.filter(a => a.eventId === id);
+  const pct = capPct(ev);
+  const col = eventColor(ev);
+
+  document.getElementById('det-body').innerHTML = `
+    <div class="detail-banner" style="background:${col}"></div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <span class="event-badge badge-${ev.status}">${ev.status}</span>
+      <span class="event-badge badge-${ev.type}">${ev.type}</span>
+      ${ev.price > 0 ? `<span class="event-badge" style="background:var(--accent-bg);color:var(--accent)">$${ev.price}</span>` : `<span class="event-badge" style="background:var(--green-bg);color:var(--green)">Free</span>`}
+    </div>
+    ${ev.description ? `<p style="font-size:14px;color:var(--ink2);margin-bottom:20px;line-height:1.6">${ev.description}</p>` : ''}
+    <div class="detail-grid detail-section">
+      <div class="detail-item"><label>Date</label><p>${fmtDate(ev.date)}</p></div>
+      <div class="detail-item"><label>Time</label><p>${ev.time||'—'}</p></div>
+      <div class="detail-item"><label>Location</label><p>${ev.location||'TBD'}</p></div>
+      <div class="detail-item"><label>Capacity</label><p>${ev.attendeeCount} / ${ev.capacity} (${pct}% full)</p></div>
+    </div>
+    <div class="capacity-bar" style="margin-bottom:20px"><div class="capacity-fill" style="width:${pct}%;background:${col}"></div></div>
+    <div class="detail-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h3>Attendees (${evAtts.length})</h3>
+        ${ev.attendeeCount < ev.capacity ? `<button class="btn btn-sm btn-primary" onclick="openRegModal('${id}')">+ Register</button>` : '<span style="font-size:12px;color:var(--red)">Event full</span>'}
+      </div>
+      ${evAtts.length ? evAtts.map(a => {
+        const col2 = avatarColor(a.name);
+        const ticketColors = {VIP:'var(--accent-bg);color:var(--accent)',General:'var(--surface2);color:var(--ink2)',Student:'var(--blue-bg);color:var(--blue)',Speaker:'var(--green-bg);color:var(--green)',Sponsor:'var(--amber-bg);color:var(--amber)'};
+        const tc = (ticketColors[a.ticket]||'var(--surface2);color:var(--ink2)').split(';color:');
+        return `<div class="attendee-row">
+          <div class="avatar" style="background:${col2}22;color:${col2}">${initials(a.name)}</div>
+          <div><div class="attendee-name">${a.name}</div><div class="attendee-email">${a.email}</div></div>
+          <span class="attendee-ticket" style="background:${tc[0]};color:${tc[1]}">${a.ticket}</span>
+        </div>`;
+      }).join('') : '<p style="font-size:13px;color:var(--ink3);text-align:center;padding:20px 0">No attendees yet.</p>'}
+    </div>
+  `;
+
+  document.getElementById('det-footer').innerHTML = `
+    <button class="btn btn-danger btn-sm" onclick="deleteEvent('${id}')">Delete</button>
+    <div style="flex:1"></div>
+    <button class="btn" onclick="closeModal('detail-modal')">Close</button>
+    <button class="btn btn-primary" onclick="closeModal('detail-modal');openEditModal('${id}')">Edit Event</button>
+  `;
+
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+// ── Modals ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+function openNewEventModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'New Event';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-type').value = 'conference';
+  document.getElementById('f-status').value = 'upcoming';
+  document.getElementById('f-date').value = '';
+  document.getElementById('f-time').value = '';
+  document.getElementById('f-location').value = '';
+  document.getElementById('f-capacity').value = '';
+  document.getElementById('f-price').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-color').value = '#c85a2a';
+  openModal('event-modal');
+}
+
+function openEditModal(id) {
+  const ev = events.find(e => e.id === id);
+  if (!ev) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Edit Event';
+  document.getElementById('f-name').value = ev.name;
+  document.getElementById('f-type').value = ev.type;
+  document.getElementById('f-status').value = ev.status;
+  document.getElementById('f-date').value = ev.date||'';
+  document.getElementById('f-time').value = ev.time||'';
+  document.getElementById('f-location').value = ev.location||'';
+  document.getElementById('f-capacity').value = ev.capacity;
+  document.getElementById('f-price').value = ev.price||0;
+  document.getElementById('f-desc').value = ev.description||'';
+  document.getElementById('f-color').value = ev.color||'#c85a2a';
+  openModal('event-modal');
+}
+
+function saveEvent() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { toast('Event name is required', 'error'); return; }
+  const capacity = parseInt(document.getElementById('f-capacity').value) || 100;
+  const data = {
+    name,
+    type: document.getElementById('f-type').value,
+    status: document.getElementById('f-status').value,
+    date: document.getElementById('f-date').value,
+    time: document.getElementById('f-time').value,
+    location: document.getElementById('f-location').value.trim(),
+    capacity,
+    price: parseFloat(document.getElementById('f-price').value)||0,
+    description: document.getElementById('f-desc').value.trim(),
+    color: document.getElementById('f-color').value,
+  };
+
+  if (editingId) {
+    const ev = events.find(e => e.id === editingId);
+    Object.assign(ev, data);
+    toast('Event updated', 'success');
+  } else {
+    events.push({ id: genId(), attendeeCount: 0, ...data });
+    toast('Event created', 'success');
+  }
+
+  save();
+  closeModal('event-modal');
+  renderDashboard();
+  const cur = document.querySelector('.page.active');
+  if (cur.id === 'page-events') renderEventsPage();
+  if (cur.id === 'page-calendar') renderCalendar();
+}
+
+function deleteEvent(id) {
+  if (!confirm('Delete this event? This cannot be undone.')) return;
+  events = events.filter(e => e.id !== id);
+  attendees = attendees.filter(a => a.eventId !== id);
+  save();
+  closeModal('detail-modal');
+  toast('Event deleted', 'error');
+  renderDashboard();
+  const cur = document.querySelector('.page.active');
+  if (cur.id === 'page-events') renderEventsPage();
+}
+
+// ── Register attendee ──
+function openRegModal(eventId) {
+  regEventId = eventId;
+  document.getElementById('reg-name').value = '';
+  document.getElementById('reg-email').value = '';
+  document.getElementById('reg-ticket').value = 'General';
+  closeModal('detail-modal');
+  openModal('reg-modal');
+}
+
+function saveAttendee() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  if (!name || !email) { toast('Name and email are required', 'error'); return; }
+  if (!/\S+@\S+\.\S+/.test(email)) { toast('Invalid email address', 'error'); return; }
+
+  const ev = events.find(e => e.id === regEventId);
+  if (!ev) return;
+  if (ev.attendeeCount >= ev.capacity) { toast('Event is at full capacity', 'error'); return; }
+
+  const dupe = attendees.find(a => a.eventId === regEventId && a.email.toLowerCase() === email.toLowerCase());
+  if (dupe) { toast('This email is already registered', 'error'); return; }
+
+  attendees.push({
+    id: genAId(),
+    name, email,
+    eventId: regEventId,
+    ticket: document.getElementById('reg-ticket').value,
+    registered: new Date().toISOString().split('T')[0]
+  });
+  ev.attendeeCount = (ev.attendeeCount||0) + 1;
+  save();
+  closeModal('reg-modal');
+  toast(`${name} registered successfully`, 'success');
+  showDetail(regEventId);
+  renderDashboard();
+}
+
+// ── Init ──
+renderDashboard();
+</script>
+</body>
+</html>
